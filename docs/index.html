@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windwacht · Savage Wind Co-op</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#081719;color:#faf4df;font:16px/1.6 system-ui,sans-serif}
+main,header,footer{width:min(1120px,88%);margin:auto}a{color:inherit;text-decoration:none}a:hover{color:#ffd590}
+header,nav,.row,footer,.address{display:flex;align-items:center;justify-content:space-between;gap:20px}
+header{height:88px;border-bottom:1px solid #ffffff26}nav,footer{font-size:14px}
+.brand{font: bold 19px Georgia;letter-spacing:3px;display:flex;align-items:center;gap:12px}
+svg{width:37px;color:#f5cf8b}
+canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.scene{position:relative;isolation:isolate;background:#183c46;overflow:hidden}
+.scene:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#06171cdb,transparent 74%),linear-gradient(transparent 65%,#081719)}
+.hero{padding:105px 0 135px}
+small,.tag{font:bold 12px/1.6 system-ui;letter-spacing:2.4px;text-transform:uppercase;color:#f4cd87}
+.tag:before{content:"";display:inline-block;width:42px;height:1px;background:currentColor;vertical-align:middle;margin-right:15px}
+h1,h2,h3{font-family:Georgia,serif;font-weight:400;margin:0;line-height:1.15}
+h1{font-size:clamp(60px,8.5vw,116px);letter-spacing:-.05em;margin:12px 0}
+p{color:#b4c6c3;margin:10px 0}.hero p{font-size:19px;color:#e3e7dd;max-width:435px}
+button,.cta{cursor:pointer;display:inline-flex;align-items:center;gap:22px;border:none;border-radius:6px;padding:14px 22px;background:#f1cc89;color:#172222;font:bold 15px system-ui}
+.cta{margin-top:22px}.cta:hover,button:hover{background:#ffdf9f;color:#172222}
+.panel{position:relative;margin:-62px 0 66px;background:#102527;padding:30px 36px;border:1px solid #395151;border-radius:14px;box-shadow:0 12px 45px #0003}
+.address{justify-content:flex-start;gap:12px;margin-top:8px;flex-wrap:wrap}
+code{font:22px monospace;overflow-wrap:anywhere}button{padding:9px 14px;background:#234043;color:#f5eace;font-size:13px}
+.status{display:flex;gap:45px}strong{display:block;font-weight:500;margin-top:7px}
+strong:before{content:"";display:inline-block;background:#dcb673;width:8px;height:8px;border-radius:50%;margin-right:9px}
+.ok:before{background:#79edbe;box-shadow:0 0 12px #63e9bb80}
+h2{font-size:39px;margin:12px 0 30px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:38px}
+article{border-top:1px solid #385051;padding:22px 0}h3{font-size:24px;margin-top:12px}article a{color:#f3ce8e;text-decoration:underline}
+footer{padding:28px 0;border-top:1px solid #284040;margin-top:42px;color:#aabeba}
+@media(max-width:850px){.row,.status{align-items:flex-start;flex-wrap:wrap;gap:22px}.grid{grid-template-columns:1fr;gap:8px}.panel{padding:24px}.row{flex-direction:column}nav a:first-child{display:none}.brand{font-size:15px}code{font-size:17px}.hero{padding:130px 0 110px}.hero p{font-size:16px;max-width:72%}.scene:before{background:linear-gradient(0deg,#081719, #07191c88 54%,transparent)}.tag{font-size:10px}}
+
+input{min-width:0;width:min(295px,100%);background:#091b1e;border:1px solid #61827b;border-radius:6px;color:#faf4df;font:16px monospace;padding:13px}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #f1cc89;outline-offset:3px}
+#join{flex:1;min-width:0;max-width:100%}#join button{padding:14px 18px;font-size:14px;background:#f1cc89;color:#132223}
+#note{font-size:14px;margin:6px 0 0;max-width:490px}#ticket{color:#84f3ce;text-decoration:underline}
+#start{scroll-margin-top:24px}.panel{flex-wrap:wrap}.status{gap:26px}
+@media(max-width:850px){#join{width:100%}.status{gap:18px}.panel{margin-bottom:38px}h2{font-size:30px}footer{flex-wrap:wrap}}
+</style>
+<div class="scene"><canvas aria-hidden="true"></canvas>
+<header><div class="brand"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor"><circle cx="24" cy="24" r="17"/><path d="M24 0L28 20L47 24L28 28L24 48L20 28L1 24L20 20Z" fill="currentColor"/><path d="M8 8L40 40M8 40L40 8"/></svg>WINDWACHT</div>
+<nav><a href="#start">Anleitung</a><a href="https://github.com/Jaumjvrs/SavageWind-Coop/releases/latest">Co-op Download ↗</a></nav></header>
+<main class="hero"><div class="tag">Savage Wind Co-op</div><h1>Windwacht</h1>
+<p id="intro">Ein gemeinsamer Spielstand für bis zu sieben Spieler. Der Server bleibt online, auch wenn alle die Runde verlassen.</p>
+<a class="cta" href="#start">Zugang holen <span>↓</span></a></main></div>
+<main>
+<section class="panel row" id="start">
+<form id="join" method="post" autocomplete="off">
+<label for="room"><small>Privater Raumcode</small></label>
+<div class="address"><input id="room" type="password" maxlength="60" required autocomplete="off" placeholder="Raumcode eingeben" spellcheck="false"><button type="submit">Einladung erstellen</button></div>
+<p id="note" role="status">Den Raumcode bekommst du vom Serverbetreiber.</p>
+<a hidden id="ticket" download="Einladung-01.txt">Persönliche Einladung herunterladen ↓</a></form>
+<div class="status"><div><small>Server</small><strong id="relay">Prüfe …</strong></div><div><small>Spieler</small><strong id="bridge">–</strong></div><div><small>Pakete</small><strong id="count">–</strong></div></div>
+</section>
+<section><small id="world">Gemeinsame Welt</small><h2 id="state">Weltstatus wird geladen</h2>
+<div class="grid"><article><small>Weltzeit</small><h3 id="time">–</h3></article><article><small>Abgeschlossene Schreine</small><h3 id="shrines">–</h3></article><article><small>Aktivierte Türme</small><h3 id="towers">–</h3></article></div>
+
+<div class="grid">
+<article><small>01 · Windows</small><h3>Spiel vorbereiten</h3><p>Installiere <a href="https://nodejs.org/">Node.js 24 LTS</a> und richte <a href="https://github.com/Jaumjvrs/SavageWind-Coop/releases">SavageWind-Coop</a> mit deiner Spielkopie ein. Die Gruppe nutzt Protokoll 129.</p></article>
+<article><small>02 · Zugang</small><h3>Einladung ablegen</h3><p>Entpacke den <a download="Windwacht-Freunde.zip" href="data:application/zip;base64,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">Windwacht-Launcher für Windows ↓</a>. Gib oben den Raumcode ein und speichere die Einladung als <b>Einladung-01.txt</b> neben <b>Spielen.cmd</b>. Sie gilt 30 Tage. Ersetze sie danach und behalte sie für dich.</p></article>
+<article><small>03 · Beitreten</small><h3>Spielen.cmd starten</h3><p>Gib beim ersten Start deinen Spielordner und Namen ein. Ist die Welt leer, wählt der erste Spieler „Neues Spiel“ und speichert. Danach können andere beitreten. Wer das Schreibrecht hat, speichert vor dem Verlassen manuell und wartet auf die Bestätigung.</p></article>
+</div></section>
+<footer>Windwacht · Privates Fanprojekt<a href="https://github.com/Jaumjvrs/SavageWind-Coop/blob/main/Co-op/COOP-HOWTO.md">Spielhilfe ↗</a></footer>
+</main>
+<script>
+const $=s=>document.querySelector(s)
+const base='https://bubatz-server.de/windwacht/'
+const join=$('#join'),ticket=$('#ticket'),room=$('#room'),note=$('#note')
+join.onsubmit=async e=>{
+ e.preventDefault()
+ const button=join.querySelector('button')
+ button.disabled=true;ticket.hidden=true;note.textContent='Raumcode wird geprüft …'
+ if(ticket.href)URL.revokeObjectURL(ticket.href)
+ try{
+  const body=room.value.trim()
+  room.value=''
+  const res=await fetch(base+'invite',{method:'POST',body,credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(10000)})
+  if(res.status===403){note.textContent='Der Raumcode stimmt nicht. Bitte prüfe ihn.';return}
+  if(res.status===429){note.textContent='Zu viele Anfragen. Bitte warte eine Minute.';return}
+  if(!res.ok)throw Error()
+  const {key,expires}=await res.json()
+  if(!/^[a-f0-9]{64}$/.test(key))throw Error()
+  ticket.href=URL.createObjectURL(new Blob([key],{type:'text/plain'}))
+  ticket.hidden=false
+  note.textContent='Dein Zugang gilt bis '+new Date(expires).toLocaleDateString('de-DE')+'. Speichere die Datei neben Spielen.cmd.'
+ }catch{note.textContent='Die Einladung konnte nicht erstellt werden. Bitte versuche es später erneut.'}
+ finally{button.disabled=false}
+}
+async function refresh(){
+ let state
+ try{state=await (await fetch(base+'api/status',{signal:AbortSignal.timeout(3500)})).json()}catch{}
+ $('#relay').textContent=state?.host?'Online':state?.engine?'Lädt …':'Unerreichbar'
+ const w=state?.world
+ $('#world').textContent=w?.saved?'Version '+w.revision+' · Gesichert am '+new Date(w.saved).toLocaleString('de-DE'):'Headless · Gemeinsame Welt'
+ $('#state').textContent=w&&state.host?(w.revision===0?'Neue Welt · Noch kein Spielstand':state.players?'Runde aktiv':'Bereit zum Weiterspielen'):'Welt nicht verfügbar'
+ $('#time').textContent=state?.hour>=0?new Date(Math.floor(state.hour*60)*60000).toISOString().slice(11,16):'–'
+ $('#shrines').textContent=state?.shrines??'–'
+ $('#towers').textContent=state?.towers??'–'
+ $('#relay').classList.toggle('ok',!!state?.host)
+ $('#bridge').textContent=state?.host?state.players+' / '+(state.capacity||7):'–'
+ $('#bridge').classList.toggle('ok',!!state?.players)
+ $('#count').textContent=state?state.packets.toLocaleString('de-DE'):'–'
+ setTimeout(refresh,4000)
+}
+refresh()
+function paint(){
+ const c=$('canvas'),g=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight
+ c.width=w*2;c.height=h*2;g.scale(2,2)
+ let seed=317
+ const r=()=> (seed=seed*16807%2147483647)/2147483647
+ let sky=g.createLinearGradient(0,0,0,h)
+ ;['#081a2b','#245366','#73a5a0','#ecb477','#284453'].forEach((col,i)=>sky.addColorStop(i/4,col))
+ g.fillStyle=sky;g.fillRect(0,0,w,h)
+ for(let i=0;i<470;i++){g.fillStyle='rgba(255,244,198,'+r()+')';g.fillRect(r()*w,r()*h*.56,1.4,1.4)}
+ const x=w*.764,y=h*(w<850?.28:.36),a=Math.min(w*.092,74)
+ let glow=g.createRadialGradient(x,y,a,x,y,a*4)
+ glow.addColorStop(0,'#ffd69680');glow.addColorStop(1,'#ffb56a00')
+ g.fillStyle=glow;g.fillRect(0,0,w,h)
+ g.fillStyle='#ffedbd';g.beginPath();g.arc(x,y,a,0,7);g.fill()
+ function shape(col,...points){g.fillStyle=col;g.beginPath();for(let i=0;i<points.length;i+=2)g.lineTo(points[i],points[i+1]);g.closePath();g.fill()}
+ for(let i=0;i<55;i++){let u=r()*w,v=h*(.28+r()*.35);shape('#ffeabc24',u,v,u+150*r(),v-4*r(),u+200,v)}
+ for(let i=0;i<8;i++){let u=x-a*2+r()*a,v=y+r()*42;shape('#18363d',u-7,v-4,u,v,u+8,v-3,u,v+2)}
+ function pine(u,v,s,col){for(let j=1;j<=6;j++){let t=s*j/6;shape(col,u,v-s+t*.43,u-t*.21,v-s+t,u,v-s+t*.92,u+t*.21,v-s+t)}}
+ ;['#598083','#396368','#234d54','#15383e','#0b252b','#071b20'].forEach((col,i)=>{
+ let z=0
+ for(let u=0;u<=w+3;u+=2){
+ z=z*.92+r()*5-2.5
+ let v=h*(.48+i*.09)+Math.sin(u/90+i*4)*36+Math.sin(u/32+i)*12+z
+ if(i>=3)v-=Math.max(0,110-Math.abs(u-w*.846)*.49)
+ g.fillStyle=col;g.fillRect(u,v,2.1,h)
+ if(i>=2&&r()<.32)pine(u,v+5,(i-1)**2*(1+r()*6),col)
+ if(i===3&&Math.abs(u-w*.846)<1.01){
+ g.save();g.translate(u,v+4);g.scale(w<850?.54:1,w<850?.54:1)
+ shape(col,-14,0,-8,-72,8,-72,14,0);g.fillStyle='#ffce79';g.fillRect(-10,-94,20,20)
+ g.fillStyle=col;for(let j=-12;j<=12;j+=8)g.fillRect(j,-98,2,27)
+ g.fillRect(-17,-76,34,5);shape(col,-21,-94,0,-119,21,-94);g.fillRect(-1,-142,2,30)
+ shape('#cf7643',0,-141,-30,-135,-20,-133,-34,-127,0,-131);g.restore()
+ }
+ }
+ })
+}
+paint();window.addEventListener('resize',paint)
+</script></html>
