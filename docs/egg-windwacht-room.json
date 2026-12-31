@@ -1,0 +1,103 @@
+{
+  "meta": {
+    "version": "PTDL_v2",
+    "update_url": null
+  },
+  "exported_at": "2026-12-30T00:00:00Z",
+  "name": "Windwacht · Eigener Raum",
+  "author": "windwacht@example.com",
+  "description": "Ein eigener Raum pro Instanz. Nur die TCP-Allocation intern für den HTTPS-Proxy bereitstellen. Anleitung im Download.",
+  "features": null,
+  "docker_images": {
+    "Node.js 22": "ghcr.io/parkervcp/yolks:nodejs_22"
+  },
+  "file_denylist": [
+    "host.env"
+  ],
+  "startup": "node room-server.mjs panel",
+  "config": {
+    "files": "{}",
+    "startup": "{\"done\":\"Windwacht ready\"}",
+    "logs": "{}",
+    "stop": "stop"
+  },
+  "scripts": {
+    "installation": {
+      "script": "#!/bin/ash\nset -eu\n[ -n \"${GITHUB_URL:-}\" ] || { echo \"Manueller Modus: Linux-Paket ins Serververzeichnis entpacken.\"; exit 0; }\nexport LC_ALL=C\nrepo=${GITHUB_URL%/}\nrepo=${repo%.git}\ncase \"$repo\" in *[!A-Za-z0-9:/_.-]*) exit 1;; esac\necho \"$repo\" | grep -Eq '^https://github[.]com/[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9_-][A-Za-z0-9_.-]*$' || exit 1\ncase \"$RELEASE_TAG\" in ''|*[!A-Za-z0-9_.-]*|.*) exit 1;; esac\ncase \"$PACKAGE_SHA256\" in *[!a-f0-9]*) exit 1;; esac\n[ \"${#PACKAGE_SHA256}\" -eq 64 ] || exit 1\napk add --no-cache curl unzip openssl\ncd /mnt/server\ntmp=$(mktemp -d .windwacht.XXXXXXXX)\ntrap 'rm -rf \"$tmp\"' EXIT\ncurl -q -fsSL --proto '=https' --proto-redir '=https' --retry 2 --max-time 120 -o \"$tmp/server.zip\" \"$repo/releases/download/$RELEASE_TAG/Windwacht-Linux.zip\"\nprintf '%s  %s\\n' \"$PACKAGE_SHA256\" \"$tmp/server.zip\" | sha256sum -c -\nfiles='server.mjs dedicated.mjs world.mjs saves.mjs index.html LICENSE README.md windnet-arm64 windnet-x64'\nfor file in $files; do\n  [ ! -d \"$file\" ] && [ ! -L \"$file\" ] || exit 1\n  unzip -p \"$tmp/server.zip\" \"$file\" > \"$tmp/$file\"\n  [ -s \"$tmp/$file\" ] || exit 1\ndone\nchmod 755 \"$tmp\"/windnet-*\nfor file in $files; do mv -f \"$tmp/$file\" \"$file\"; done\n\n\ncurl -q -fsSL --proto '=https' --max-time 60 -o \"$tmp/ws.tgz\" https://registry.npmjs.org/ws/-/ws-8.23.4.tgz\n[ \"$(openssl dgst -sha512 -binary \"$tmp/ws.tgz\" | openssl base64 -A)\" = \"fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==\" ] || exit 1\nmkdir -p node_modules/ws\ntar -xzf \"$tmp/ws.tgz\" -C node_modules/ws --strip-components=1\necho aW1wb3J0IHtjcmVhdGVTZXJ2ZXIscmVxdWVzdH0gZnJvbSAnbm9kZTpodHRwJwppbXBvcnQge3JlYWRGaWxlU3luYyx3cml0ZUZpbGVTeW5jLHJlbmFtZVN5bmMsZXhpc3RzU3luY30gZnJvbSAnbm9kZTpmcycKaW1wb3J0IHtjcmVhdGVIYXNoLHJhbmRvbUJ5dGVzLHRpbWluZ1NhZmVFcXVhbH0gZnJvbSAnbm9kZTpjcnlwdG8nCmltcG9ydCB7Y3JlYXRlU29ja2V0fSBmcm9tICdub2RlOmRncmFtJwppbXBvcnQge1dlYlNvY2tldFNlcnZlcn0gZnJvbSAnd3MnCmV4cG9ydCBmdW5jdGlvbiBzdGFydEdhdGV3YXkoe2hvc3Q9JzEyNy4wLjAuMScscG9ydCx1ZHBQb3J0LGJpbmQ9JzEyNy4wLjAuMScsbGlzdGVuLG1hc3Rlcixyb29tLGZpbGUsbmFtZX0pewpjb25zdCBvcmlnaW49J2h0dHBzOi8veWFza3VpLmdpdGh1Yi5pbycKY29uc3QgaGFzaD1zPT5jcmVhdGVIYXNoKCdzaGEyNTYnKS51cGRhdGUocykuZGlnZXN0KCkKaWYocm9vbS5sZW5ndGghPT0zMnx8IW5hbWV8fCFOdW1iZXIuaXNJbnRlZ2VyKHVkcFBvcnQpKXRocm93IEVycm9yKCdSb29tIGNvbmZpZ3VyYXRpb24gbWlzc2luZycpCmNvbnN0IGtleXM9bmV3IE1hcChleGlzdHNTeW5jKGZpbGUpP0pTT04ucGFyc2UocmVhZEZpbGVTeW5jKGZpbGUsJ3V0ZjgnKSk6W10pCmNvbnN0IGF0dGVtcHRzPW5ldyBNYXAoKQpjb25zdCBzZXNzaW9ucz1uZXcgTWFwKCkKc2V0SW50ZXJ2YWwoKCk9PmF0dGVtcHRzLmNsZWFyKCksNjAwMDApLnVucmVmKCkKZnVuY3Rpb24gYnJvd3NlcihyZXEscmVzKXsKIGNvbnN0IHJlamVjdD1uPT57cmVzLndyaXRlSGVhZChuKTtyZXMuZW5kKCl9CiBpZihyZXEuaGVhZGVycy5vcmlnaW4hPT1vcmlnaW4pcmV0dXJuIHJlamVjdCg0MDMpCiByZXMuc2V0SGVhZGVyKCdBY2Nlc3MtQ29udHJvbC1BbGxvdy1PcmlnaW4nLG9yaWdpbikKIHJlcy5zZXRIZWFkZXIoJ1ZhcnknLCdPcmlnaW4nKQogY29uc3QgbG9naW49cmVxLnVybD09PScvcm9vbScKIGNvbnN0IGlwPShsb2dpbj8nbG9naW46Jzonc2Vzc2lvbjonKSsocmVxLmhlYWRlcnNbJ3gtcmVhbC1pcCddfHxyZXEuc29ja2V0LnJlbW90ZUFkZHJlc3MpCiBpZihhdHRlbXB0cy5zaXplPj00MDk2fHwoYXR0ZW1wdHMuZ2V0KGlwKXx8MCk+PShsb2dpbj8xMDoyNDApKXJldHVybiByZWplY3QoNDI5KQogYXR0ZW1wdHMuc2V0KGlwLChhdHRlbXB0cy5nZXQoaXApfHwwKSsxKQogaWYocmVxLmhlYWRlcnNbJ2NvbnRlbnQtdHlwZSddPy5zcGxpdCgnOycpWzBdIT09J3RleHQvcGxhaW4nfHwhKE51bWJlcihyZXEuaGVhZGVyc1snY29udGVudC1sZW5ndGgnXSk8PTEwMCkpcmV0dXJuIHJlamVjdCg0MDApCiBsZXQgYm9keT0nJwogcmVxLm9uKCdlcnJvcicsKCk9PnJlcy5kZXN0cm95KCkpCiByZXEub24oJ2RhdGEnLGQ9PmJvZHkrPWQpCiByZXEub24oJ2VuZCcsKCk9PnsKICAgY29uc3Qgbm93PURhdGUubm93KCkKICAgaWYobG9naW4pewogICAgIGlmKCF0aW1pbmdTYWZlRXF1YWwoaGFzaChib2R5LnRyaW0oKS50b1VwcGVyQ2FzZSgpKSxyb29tKSlyZXR1cm4gcmVqZWN0KDQwMykKICAgICBmb3IoY29uc3QgW2ssdl0gb2Ygc2Vzc2lvbnMpaWYodjw9bm93KXNlc3Npb25zLmRlbGV0ZShrKQogICAgIGlmKHNlc3Npb25zLnNpemU+PTUxMilyZXR1cm4gcmVqZWN0KDQyOSkKICAgICBjb25zdCBzZXNzaW9uPXJhbmRvbUJ5dGVzKDMyKS50b1N0cmluZygnaGV4JykKICAgICBzZXNzaW9ucy5zZXQoc2Vzc2lvbixub3crOCozNjAwMDAwKQogICAgIHJlcy5zZXRIZWFkZXIoJ0NvbnRlbnQtVHlwZScsJ2FwcGxpY2F0aW9uL2pzb24nKQogICAgIHJldHVybiByZXMuZW5kKEpTT04uc3RyaW5naWZ5KHtzZXNzaW9uLG5hbWV9KSkKICAgfQogICBpZighKHNlc3Npb25zLmdldChib2R5KT5ub3cpKXJldHVybiByZWplY3QoNDAxKQogICBpZihyZXEudXJsPT09Jy9zdGF0dXMnKXJldHVybiBmb3J3YXJkKHJlcSxyZXMsdHJ1ZSkKICAgY29uc3QgaXNzdWU9J2lzc3VlOicrYm9keQogICBpZigoYXR0ZW1wdHMuZ2V0KGlzc3VlKXx8MCk+PTMpcmV0dXJuIHJlamVjdCg0MjkpCiAgIGF0dGVtcHRzLnNldChpc3N1ZSwoYXR0ZW1wdHMuZ2V0KGlzc3VlKXx8MCkrMSkKICAgZm9yKGNvbnN0IFtrLHZdIG9mIGtleXMpaWYodjw9bm93KWtleXMuZGVsZXRlKGspCiAgIGlmKGtleXMuc2l6ZT49NTEyKXJldHVybiByZWplY3QoNDI5KQogICBjb25zdCBrZXk9cmFuZG9tQnl0ZXMoMzIpLnRvU3RyaW5nKCdoZXgnKSxpZD1oYXNoKGtleSkudG9TdHJpbmcoJ2hleCcpCiAgIGNvbnN0IGV4cGlyZXM9bm93KzMwKjg2NDAwMDAwCiAgIGtleXMuc2V0KGlkLGV4cGlyZXMpCiAgIHRyeXsKICAgICB3cml0ZUZpbGVTeW5jKGZpbGUrJy5uZXcnLEpTT04uc3RyaW5naWZ5KFsuLi5rZXlzXSkse21vZGU6MG82MDAsZmx1c2g6dHJ1ZX0pCiAgICAgcmVuYW1lU3luYyhmaWxlKycubmV3JyxmaWxlKQogICB9Y2F0Y2h7a2V5cy5kZWxldGUoaWQpO3JldHVybiByZWplY3QoNTAzKX0KICAgcmVzLndyaXRlSGVhZCgyMDAseydDb250ZW50LVR5cGUnOidhcHBsaWNhdGlvbi9qc29uJ30pCiAgIHJlcy5lbmQoSlNPTi5zdHJpbmdpZnkoe2tleSxleHBpcmVzfSkpCiB9KQp9CmlmKCEvXlthLWYwLTldezY0fSQvLnRlc3QobWFzdGVyKSl0aHJvdyBFcnJvcignTWlzc2luZyB3b3JsZCB0b2tlbicpCmZ1bmN0aW9uIGFsbG93ZWQoa2V5KXsKIGlmKHR5cGVvZiBrZXkhPT0nc3RyaW5nJ3x8IS9eQmVhcmVyIFthLWYwLTldezY0fSQvLnRlc3Qoa2V5KSlyZXR1cm4gZmFsc2UKIHJldHVybiBrZXlzLmdldChoYXNoKGtleS5zbGljZSg3KSkudG9TdHJpbmcoJ2hleCcpKT5EYXRlLm5vdygpCn0KY29uc3Qgc2VydmVyPWNyZWF0ZVNlcnZlcigocmVxLHJlcyk9PnsKIHJlcy5zZXRIZWFkZXIoJ0NhY2hlLUNvbnRyb2wnLCduby1zdG9yZScpCiBpZihbJy9pbnZpdGUnLCcvcm9vbScsJy9zdGF0dXMnXS5pbmNsdWRlcyhyZXEudXJsKSYmcmVxLm1ldGhvZD09PSdQT1NUJylyZXR1cm4gYnJvd3NlcihyZXEscmVzKQogZnVuY3Rpb24gZW5kKG4pe3Jlcy5zdGF0dXNDb2RlPW47cmVzLmVuZCgpfQogY29uc3Qgc3RhdHVzPXJlcS51cmw9PT0nL2FwaS9zdGF0dXMnJiZyZXEubWV0aG9kPT09J0dFVCcKIGNvbnN0IHNhdmU9cmVxLnVybD09PScvd29ybGQvc2F2ZScKIGlmKCFzdGF0dXMmJiEoc2F2ZSYmcmVxLm1ldGhvZD09PSdHRVQnfHxyZXEubWV0aG9kPT09J1BPU1QnJiYvXlwvd29ybGRcLyhlbnRlcnxsZWF2ZXxjbGFpbXxwdWxzZXxzYXZlKSQvLnRlc3QocmVxLnVybCkpKXJldHVybiBlbmQoNDA0KQogaWYoIWFsbG93ZWQocmVxLmhlYWRlcnMuYXV0aG9yaXphdGlvbikpcmV0dXJuIGVuZCg0MDEpCiBmb3J3YXJkKHJlcSxyZXMsc3RhdHVzKQp9KQpmdW5jdGlvbiBmb3J3YXJkKHJlcSxyZXMsc3RhdHVzKXsKIGZ1bmN0aW9uIGVuZChuKXtyZXMuc3RhdHVzQ29kZT1uO3Jlcy5lbmQoKX0KIGNvbnN0IGhlYWRlcnM9e30KIGlmKCFzdGF0dXMpaGVhZGVycy5hdXRob3JpemF0aW9uPSdCZWFyZXIgJyttYXN0ZXIKIGZvcihjb25zdCBoIG9mIFsneC1sZWFzZScsJ2lmLW1hdGNoJ10paWYocmVxLmhlYWRlcnNbaF0paGVhZGVyc1toXT1yZXEuaGVhZGVyc1toXQogY29uc3QgYmFjaz1yZXF1ZXN0KHtob3N0LHBvcnQscGF0aDpzdGF0dXM/Jy9hcGkvc3RhdHVzJzpyZXEudXJsLG1ldGhvZDpzdGF0dXM/J0dFVCc6cmVxLm1ldGhvZCxoZWFkZXJzLHRpbWVvdXQ6c3RhdHVzPzQwMDA6MTYwMDB9LHI9PnsKICAgci5vbignZXJyb3InLCgpPT5yZXMuZGVzdHJveSgpKQogICBpZighc3RhdHVzKXsKICAgICByZXMud3JpdGVIZWFkKHIuc3RhdHVzQ29kZSx7J0NvbnRlbnQtVHlwZSc6ci5oZWFkZXJzWydjb250ZW50LXR5cGUnXXx8J2FwcGxpY2F0aW9uL29jdGV0LXN0cmVhbSd9KQogICAgIHIucGlwZShyZXMpO3JldHVybgogICB9CiAgIGxldCBkYXRhPScnCiAgIHIub24oJ2RhdGEnLGQ9PmRhdGErPWQpCiAgIHIub24oJ2VuZCcsKCk9PnsKICAgICB0cnl7CiAgICAgICBjb25zdCB7aG9zdCxwbGF5ZXJzLGhvdXIsc2hyaW5lcyx0b3dlcnMsd29ybGQsZGVkaWNhdGVkLHBhY2tldHN9PUpTT04ucGFyc2UoZGF0YSkKICAgICAgIHJlcy5zZXRIZWFkZXIoJ0FjY2Vzcy1Db250cm9sLUFsbG93LU9yaWdpbicsJ2h0dHBzOi8veWFza3VpLmdpdGh1Yi5pbycpCiAgICAgICByZXMuc2V0SGVhZGVyKCdDb250ZW50LVR5cGUnLCdhcHBsaWNhdGlvbi9qc29uJykKICAgICAgIHJlcy5lbmQoSlNPTi5zdHJpbmdpZnkoe2hvc3QscGxheWVycyxob3VyLHNocmluZXMsdG93ZXJzLHdvcmxkOntyZXZpc2lvbjp3b3JsZC5yZXZpc2lvbixzYXZlZDp3b3JsZC5zYXZlZH0sZGVkaWNhdGVkLHBhY2tldHN9KSkKICAgICB9Y2F0Y2h7ZW5kKDUwMil9CiAgIH0pCiB9KQogYmFjay5vbigndGltZW91dCcsKCk9PmJhY2suZGVzdHJveSgpKQogYmFjay5vbignZXJyb3InLCgpPT5yZXMuaGVhZGVyc1NlbnQ/cmVzLmRlc3Ryb3koKTplbmQoNTAyKSkKIHJlcS5vbignZXJyb3InLCgpPT5iYWNrLmRlc3Ryb3koKSkKIGlmKHN0YXR1cyliYWNrLmVuZCgpCiBlbHNlIHJlcS5waXBlKGJhY2spCn0KY29uc3Qgd3NzPW5ldyBXZWJTb2NrZXRTZXJ2ZXIoe25vU2VydmVyOnRydWUsbWF4UGF5bG9hZDoyMDQ4LHBlck1lc3NhZ2VEZWZsYXRlOmZhbHNlfSkKc2VydmVyLm9uKCd1cGdyYWRlJywocmVxLHNvY2tldCxoZWFkKT0+ewogaWYocmVxLnVybCE9PScvZ2FtZSd8fHJlcS5oZWFkZXJzLm9yaWdpbnx8d3NzLmNsaWVudHMuc2l6ZT49MjQpcmV0dXJuIHNvY2tldC5kZXN0cm95KCkKIHdzcy5oYW5kbGVVcGdyYWRlKHJlcSxzb2NrZXQsaGVhZCx3cz0+ewogICBsZXQgdWRwLGF1dGgscmVhZHk9ZmFsc2UscGFja2V0cz0wLGJ5dGVzPTAKICAgY29uc3QgdGltZW91dD1zZXRUaW1lb3V0KCgpPT53cy50ZXJtaW5hdGUoKSw2MDAwKQogICBjb25zdCBpbnRlcnZhbD1zZXRJbnRlcnZhbCgoKT0+ewogICAgIHBhY2tldHM9Ynl0ZXM9MAogICAgIGlmKGF1dGgmJiFhbGxvd2VkKGF1dGgpKXdzLnRlcm1pbmF0ZSgpCiAgICAgZWxzZSB3cy5waW5nKCkKICAgfSwxMDAwKQogICB3cy5vbignZXJyb3InLCgpPT53cy50ZXJtaW5hdGUoKSkKICAgd3Mub24oJ2Nsb3NlJywoKT0+e2NsZWFyVGltZW91dCh0aW1lb3V0KTtjbGVhckludGVydmFsKGludGVydmFsKTt1ZHA/LmNsb3NlKCl9KQogICB3cy5vbignbWVzc2FnZScsKGRhdGEsYmluYXJ5KT0+ewogICAgIGlmKCF1ZHApewogICAgICAgaWYoYmluYXJ5fHwhYWxsb3dlZChkYXRhLnRvU3RyaW5nKCkpKXJldHVybiB3cy5jbG9zZSgxMDA4KQogICAgICAgYXV0aD1kYXRhLnRvU3RyaW5nKCk7Y2xlYXJUaW1lb3V0KHRpbWVvdXQpCiAgICAgICB1ZHA9Y3JlYXRlU29ja2V0KCd1ZHA0JykKICAgICAgIHVkcC5vbignZXJyb3InLCgpPT53cy50ZXJtaW5hdGUoKSkKICAgICAgIHVkcC5vbignbWVzc2FnZScsZD0+e2lmKHdzLnJlYWR5U3RhdGU9PT0xJiZ3cy5idWZmZXJlZEFtb3VudDwyNjIxNDQmJmQubGVuZ3RoPD0yMDQ4KXdzLnNlbmQoZCl9KQogICAgICAgdWRwLmNvbm5lY3QodWRwUG9ydCxob3N0LCgpPT57cmVhZHk9dHJ1ZTt3cy5zZW5kKCdyZWFkeScpfSkKICAgICAgIHJldHVybgogICAgIH0KICAgICBpZighcmVhZHl8fCFiaW5hcnl8fGRhdGEubGVuZ3RoPDEzfHxkYXRhLnRvU3RyaW5nKCdsYXRpbjEnLDAsMykhPT0nU1dDJ3x8KytwYWNrZXRzPjEwMDB8fChieXRlcys9ZGF0YS5sZW5ndGgpPjEyMDAwMDApcmV0dXJuCiAgICAgdWRwLnNlbmQoZGF0YSxlcnI9PntpZihlcnIpd3MudGVybWluYXRlKCl9KQogICB9KQogfSkKfSkKc2VydmVyLmxpc3RlbihsaXN0ZW4sYmluZCkKcmV0dXJuIHNlcnZlcgp9Cg== | base64 -d > \"$tmp/room-gateway.mjs\"\nmv -f \"$tmp/room-gateway.mjs\" room-gateway.mjs\necho aW1wb3J0IHtjcmVhdGVIYXNofSBmcm9tICdub2RlOmNyeXB0bycKaW1wb3J0IHtzdGFydEdhdGV3YXl9IGZyb20gJy4vcm9vbS1nYXRld2F5Lm1qcycKaW1wb3J0IHBhdGggZnJvbSAnbm9kZTpwYXRoJwpjb25zdCBlbnY9cHJvY2Vzcy5lbnYKY29uc3QgY29kZT0oZW52LlJPT01fQ09ERXx8JycpLnRyaW0oKS50b1VwcGVyQ2FzZSgpCmNvbnN0IG5hbWU9KGVudi5ST09NX05BTUV8fCdXaW5kd2FjaHQnKS50cmltKCkKY29uc3QgZG9tYWluPShlbnYuUk9PTV9IT1NUfHwnJykudHJpbSgpLnRvTG93ZXJDYXNlKCkKaWYoIS9eW0EtWjAtOV8tXXsxMiw2MH0kLy50ZXN0KGNvZGUpKXRocm93IEVycm9yKCdST09NX0NPREUgYmVuw7Z0aWd0IDEyIGJpcyA2MCBCdWNoc3RhYmVuLCBaaWZmZXJuLCBfIG9kZXIgLScpCmlmKCEvXihbYS16MC05XVthLXowLTktXXswLDYyfVwuKStbYS16XXsyLDYzfSQvLnRlc3QoZG9tYWluKXx8ZG9tYWluLmxlbmd0aD4yNTMpdGhyb3cgRXJyb3IoJ1JPT01fSE9TVCBtdXNzIGVpbmUgRG9tYWluIG9obmUgaHR0cHM6Ly8gc2VpbicpCmlmKCFuYW1lfHxuYW1lLmxlbmd0aD42MCl0aHJvdyBFcnJvcignUk9PTV9OQU1FIHByw7xmZW4nKQpjb25zdCBsaXN0ZW49TnVtYmVyKGVudi5TRVJWRVJfUE9SVCkKaWYoIU51bWJlci5pc0ludGVnZXIobGlzdGVuKXx8bGlzdGVuPDEwMjR8fGxpc3Rlbj42NTUzNSl0aHJvdyBFcnJvcignU0VSVkVSX1BPUlQgZmVobHQnKQplbnYuQklORF9JUD0nMTI3LjAuMC4xJwplbnYuUFVCTElDX0hPU1Q9JzEyNy4wLjAuMScKZW52LldFQl9QT1JUPWxpc3Rlbj09PTE4NzYwPycxODc2MSc6JzE4NzYwJwppZighL15bYS1mMC05XXs2NH0kLy50ZXN0KGVudi5XT1JMRF9UT0tFTikpdGhyb3cgRXJyb3IoJ1dPUkxEX1RPS0VOIGJlbsO2dGlndCA2NCBrbGVpbmUgSGV4emVpY2hlbicpCmNvbnN0IHJvb209Y3JlYXRlSGFzaCgnc2hhMjU2JykudXBkYXRlKGNvZGUpLmRpZ2VzdCgpCmRlbGV0ZSBlbnYuUk9PTV9DT0RFCmF3YWl0IGltcG9ydCgnLi9zZXJ2ZXIubWpzJykKY29uc3QgZmlsZT1wYXRoLmpvaW4oZW52LldPUkxEX0RJUiwnaW52aXRlcy0nK3Jvb20udG9TdHJpbmcoJ2hleCcpKycuanNvbicpCnN0YXJ0R2F0ZXdheSh7bGlzdGVuLGJpbmQ6JzAuMC4wLjAnLG5hbWUscm9vbSxtYXN0ZXI6ZW52LldPUkxEX1RPS0VOLGZpbGUscG9ydDpOdW1iZXIoZW52LldFQl9QT1JUKSx1ZHBQb3J0Omxpc3Rlbn0pCmNvbnNvbGUubG9nKCdXaW5kd2FjaHQgSFRUUFMtUHJveHkgZsO8ciAnK2RvbWFpbisnIGF1ZiBUQ1AgJytsaXN0ZW4rJyBiZXJlaXQnKQo= | base64 -d > \"$tmp/room-server.mjs\"\nmv -f \"$tmp/room-server.mjs\" room-server.mjs\necho \"Windwacht installiert.\"\n",
+      "container": "alpine:3.21",
+      "entrypoint": "ash"
+    }
+  },
+  "variables": [
+    {
+      "name": "ROOM_HOST",
+      "env_variable": "ROOM_HOST",
+      "description": "Eigene HTTPS-Domain ohne Pfad oder Protokoll. Ein Raum pro Subdomain.",
+      "rules": "required|string|max:253",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": false,
+      "field_type": "text"
+    },
+    {
+      "name": "ROOM_NAME",
+      "env_variable": "ROOM_NAME",
+      "description": "Anzeigename des Raums",
+      "rules": "required|string|max:60",
+      "default_value": "Windwacht",
+      "user_viewable": true,
+      "user_editable": false,
+      "field_type": "text"
+    },
+    {
+      "name": "ROOM_CODE",
+      "env_variable": "ROOM_CODE",
+      "description": "Geheimer Raumcode, 12–60 Zeichen aus A-Z, 0-9, _ oder -. Groß-/Kleinschreibung egal. Nicht den WORLD_TOKEN verwenden.",
+      "rules": "required|string|min:12|max:60",
+      "default_value": "",
+      "user_viewable": false,
+      "user_editable": false,
+      "field_type": "text"
+    },
+    {
+      "name": "GITHUB_URL",
+      "description": "Öffentliche GitHub-Repository-URL. Leer lassen für manuellen Upload.",
+      "env_variable": "GITHUB_URL",
+      "default_value": "https://github.com/yaskui/Windwacht",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "nullable|string|max:200",
+      "field_type": "text"
+    },
+    {
+      "name": "RELEASE_TAG",
+      "description": "GitHub-Release mit Windwacht-Linux.zip",
+      "env_variable": "RELEASE_TAG",
+      "default_value": "v0.1.0",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|string|max:80",
+      "field_type": "text"
+    },
+    {
+      "name": "PACKAGE_SHA256",
+      "description": "SHA-256 des vertrauenswürdigen Linux-Pakets",
+      "env_variable": "PACKAGE_SHA256",
+      "default_value": "c6bb2514b3763e84f9d27cdb6115532ea3cf9a5f54f2988a41db736a62cf9d1a",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|string|size:64",
+      "field_type": "text"
+    },
+    {
+      "name": "WORLD_TOKEN",
+      "description": "Privater Schlüssel, 64 Hex-Zeichen",
+      "env_variable": "WORLD_TOKEN",
+      "default_value": "",
+      "user_viewable": false,
+      "user_editable": false,
+      "rules": "required|string|size:64",
+      "field_type": "text"
+    }
+  ]
+}

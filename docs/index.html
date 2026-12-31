@@ -32,7 +32,7 @@ footer{padding:28px 0;border-top:1px solid #284040;margin-top:42px;color:#aabeba
 
 input{min-width:0;width:min(295px,100%);background:#091b1e;border:1px solid #61827b;border-radius:6px;color:#faf4df;font:16px monospace;padding:13px}
 input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #f1cc89;outline-offset:3px}
-#join{flex:1;min-width:0;max-width:100%}#join button{padding:14px 18px;font-size:14px;background:#f1cc89;color:#132223}
+[hidden]{display:none!important}#title{overflow-wrap:anywhere}#join #leave{background:transparent;color:#f1cc89;border:1px solid #61827b}#join{flex:1;min-width:0;max-width:100%}#join button{padding:14px 18px;font-size:14px;background:#f1cc89;color:#132223}
 #note{font-size:14px;margin:6px 0 0;max-width:490px}#ticket{color:#84f3ce;text-decoration:underline}
 #start{scroll-margin-top:24px}.panel{flex-wrap:wrap}.status{gap:26px}
 @media(max-width:850px){#join{width:100%}.status{gap:18px}.panel{margin-bottom:38px}h2{font-size:30px}footer{flex-wrap:wrap}}
@@ -42,30 +42,28 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #f1cc
 <nav><a href="#start">Anleitung</a><a href="https://github.com/Jaumjvrs/SavageWind-Coop/releases/latest">Co-op Download ↗</a></nav></header>
 <main class="hero"><div class="tag">Savage Wind Co-op</div><h1>Windwacht</h1>
 <p id="intro">Ein gemeinsamer Spielstand für bis zu sieben Spieler. Der Server bleibt online, auch wenn alle die Runde verlassen.</p>
-<a class="cta" href="#start">Zugang holen <span>↓</span></a></main></div>
+<a class="cta" href="#start">Raum öffnen <span>↓</span></a></main></div>
 <main>
 <section class="panel row" id="start">
 <form id="join" method="post" autocomplete="off">
-<label for="room"><small>Privater Raumcode</small></label>
-<div class="address"><input id="room" type="password" maxlength="60" required autocomplete="off" placeholder="Raumcode eingeben" spellcheck="false"><button type="submit">Launcher laden ↓</button></div>
+<label for="room"><small id="title">Privater Raumcode</small></label>
+<div class="address"><input id="room" type="password" maxlength="314" required autocomplete="off" placeholder="Domain#Raumcode" spellcheck="false"><button type="submit">Raum öffnen ↓</button><button type="button" id="leave" hidden>Raum wechseln</button></div>
 <p id="note" role="status">Die ZIP enthält den Windows-Launcher und deine persönliche Einladung.</p>
 <a hidden id="ticket" download="Windwacht-Launcher.zip">ZIP erneut herunterladen ↓</a></form>
-<div class="status"><div><small>Server</small><strong id="relay">Prüfe …</strong></div><div><small>Spieler</small><strong id="bridge">–</strong></div><div><small>Pakete</small><strong id="count">–</strong></div></div>
+<div class="status" id="stats" hidden><div><small>Server</small><strong id="relay">Prüfe …</strong></div><div><small>Spieler</small><strong id="bridge">–</strong></div><div><small>Pakete</small><strong id="count">–</strong></div></div>
 </section>
-<section><small id="world">Gemeinsame Welt</small><h2 id="state">Weltstatus wird geladen</h2>
+<section><div id="progress" hidden><small id="world">Gemeinsame Welt</small><h2 id="state">Weltstatus wird geladen</h2>
 <div class="grid"><article><small>Weltzeit</small><h3 id="time">–</h3></article><article><small>Abgeschlossene Schreine</small><h3 id="shrines">–</h3></article><article><small>Aktivierte Türme</small><h3 id="towers">–</h3></article></div>
 
-<div class="grid">
-<article><small>01 · Windows</small><h3>Spiel vorbereiten</h3><p>Installiere <a href="https://nodejs.org/">Node.js 24 LTS</a> und richte <a href="https://github.com/Jaumjvrs/SavageWind-Coop/releases">SavageWind-Coop</a> mit deiner Spielkopie ein. Die Gruppe nutzt Protokoll 129.</p></article>
-<article><small>02 · Zugang</small><h3>Launcher entpacken</h3><p>Gib oben den Raumcode ein und klicke auf „Launcher laden“. Entpacke die ganze ZIP in einen eigenen Ordner. Deine Einladung liegt schon neben <b>Spielen.cmd</b> und gilt 30 Tage. Behalte die ZIP für dich.</p></article>
+</div><div class="grid"><article><small>01 · Windows</small><h3>Spiel vorbereiten</h3><p>Installiere <a href="https://nodejs.org/">Node.js 24 LTS</a> und richte <a href="https://github.com/Jaumjvrs/SavageWind-Coop/releases">SavageWind-Coop</a> mit deiner Spielkopie ein. Die Gruppe nutzt Protokoll 129.</p></article>
+<article><small>02 · Zugang</small><h3>Launcher entpacken</h3><p>Gib oben den Raumcode ein und klicke auf „Raum öffnen“. Die Website zeigt nur deinen Raum und lädt deine ZIP herunter. Entpacke sie in einen eigenen Ordner. Deine Einladung liegt schon neben <b>Spielen.cmd</b> und gilt 30 Tage. Behalte die ZIP für dich.</p></article>
 <article><small>03 · Beitreten</small><h3>Spielen.cmd starten</h3><p>Gib beim ersten Start deinen Spielordner und Namen ein. Ist die Welt leer, wählt der erste Spieler „Neues Spiel“ und speichert. Danach können andere beitreten. Wer das Schreibrecht hat, speichert vor dem Verlassen manuell und wartet auf die Bestätigung.</p></article>
 </div></section>
-<footer>Windwacht · Privates Fanprojekt<a href="https://github.com/Jaumjvrs/SavageWind-Coop/blob/main/Co-op/COOP-HOWTO.md">Spielhilfe ↗</a></footer>
+<article><h3>Eigenen Raum hosten</h3><p>Du brauchst einen eigenen Linux-Server mit Pterodactyl und HTTPS. <a href="egg-windwacht-room.json" download>Egg herunterladen</a> · <a href="https://github.com/yaskui/Windwacht/blob/main/docs/ROOMS.md">Anleitung öffnen ↗</a></p></article><footer>Windwacht · Privates Fanprojekt<a href="https://github.com/Jaumjvrs/SavageWind-Coop/blob/main/Co-op/COOP-HOWTO.md">Spielhilfe ↗</a></footer>
 </main>
 <script>
 const $=s=>document.querySelector(s)
-const base='https://bubatz-server.de/windwacht/'
-function personalZip(template,key){
+function personalZip(template,key,domain){
  if(!/^[a-f0-9]{64}$/.test(key))throw Error('Ungültige Einladung')
  const src=Uint8Array.from(atob(template),c=>c.charCodeAt(0))
  const end=src.length-22
@@ -73,7 +71,7 @@ function personalZip(template,key){
  const dir=new DataView(footer.buffer)
  const start=dir.getUint32(16,true)
  const name=new TextEncoder().encode('Einladung-01.txt')
- const data=new TextEncoder().encode(key)
+ const data=new TextEncoder().encode(key+'\n'+domain)
  let crc=0xffffffff
  for(const byte of data){
    crc^=byte
@@ -104,45 +102,115 @@ function personalZip(template,key){
  dir.setUint32(16,start+record.length,true)
  return new Blob([src.subarray(0,start),record,src.subarray(start,end),entry,footer],{type:'application/zip'})
 }
-const template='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'
-const join=$('#join'),ticket=$('#ticket'),room=$('#room'),note=$('#note')
+const template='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'
+const join=$('#join'),ticket=$('#ticket'),room=$('#room'),note=$('#note'),leave=$('#leave')
+const submit=join.querySelector('button')
+let current=null,timer,sequence=0
+function reset(){
+ ++sequence
+ clearTimeout(timer)
+ current=null
+ if(ticket.href)URL.revokeObjectURL(ticket.href)
+ ticket.removeAttribute('href')
+ ticket.hidden=leave.hidden=true
+ $('#stats').hidden=$('#progress').hidden=true
+ $('#title').textContent='Privater Raumcode'
+ room.hidden=false
+ room.required=true
+ room.value=''
+ submit.disabled=false
+ submit.textContent='Raum öffnen ↓'
+ note.textContent='Der vollständige Code enthält die Serverdomain und den privaten Teil.'
+}
+function fail(status){
+ reset()
+ note.textContent=status===403?'Der Raumcode stimmt nicht. Bitte prüfe ihn.':status===401?'Die Sitzung ist abgelaufen. Bitte melde dich erneut an.':status===429?'Zu viele Anfragen. Bitte warte eine Minute.':'Server nicht erreichbar. Prüfe die Domain und ob der Server läuft.'
+}
+async function post(domain,action,body){
+ return fetch('https://'+domain+'/windwacht/'+action,{method:'POST',body,credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(7000)})
+}
+function show(data){
+ const on=!!data?.host
+ $('#relay').textContent=on?'Online':data?'Offline':'Nicht erreichbar'
+ $('#relay').classList.toggle('ok',on)
+ $('#bridge').textContent=on?data.players+' / 7':'–'
+ $('#bridge').classList.toggle('ok',on&&!!data.players)
+ $('#count').textContent=on?Number(data.packets).toLocaleString('de-DE'):'–'
+ const w=data?.world
+ $('#world').textContent=w?.saved?'Version '+w.revision+' · Gesichert am '+new Date(w.saved).toLocaleString('de-DE'):'Gemeinsame Welt'
+ $('#state').textContent=on?(w?.revision===0?'Neue Welt · Noch kein Spielstand':data.players?'Runde aktiv':'Bereit zum Weiterspielen'):'Keine aktuellen Weltdaten'
+ $('#time').textContent=on&&data.hour>=0&&data.hour<=24?new Date(Math.floor(data.hour*60)*60000).toISOString().slice(11,16):'–'
+ $('#shrines').textContent=on?data.shrines:'–'
+ $('#towers').textContent=on?data.towers:'–'
+}
+async function refresh(target){
+ if(current!==target)return
+ let state
+ try{
+  const res=await post(target.domain,'status',target.session)
+  if(current!==target)return
+  if(res.status===401)return fail(401)
+  if(res.ok)state=await res.json()
+ }catch{}
+ if(current!==target)return
+ show(state)
+ timer=setTimeout(()=>refresh(target),5000)
+}
+leave.onclick=()=>{reset();room.focus()}
 join.onsubmit=async e=>{
  e.preventDefault()
- const button=join.querySelector('button')
- button.disabled=true;ticket.hidden=true;note.textContent='Raumcode wird geprüft …'
- if(ticket.href)URL.revokeObjectURL(ticket.href)
+ if(submit.disabled)return
+ const id=sequence
+ submit.disabled=true
  try{
-  const body=room.value.trim()
-  room.value=''
-  const res=await fetch(base+'invite',{method:'POST',body,credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(10000)})
-  if(res.status===403){note.textContent='Der Raumcode stimmt nicht. Bitte prüfe ihn.';return}
-  if(res.status===429){note.textContent='Zu viele Anfragen. Bitte warte eine Minute.';return}
+  if(!current){
+   const parts=room.value.trim().split('#')
+   const domain=parts[0].toLowerCase()
+   if(parts.length!==2||domain.length>253||!/^([a-z0-9][a-z0-9-]{0,62}\.)+[a-z]{2,63}$/.test(domain)||!/^[a-zA-Z0-9_-]{12,60}$/.test(parts[1])){
+     note.textContent='Verwende den vollständigen Code, zum Beispiel welt.example.org#MeinRaum-2026.'
+     return
+   }
+   room.value=''
+   note.textContent='Verbinde mit '+domain+' …'
+   const auth=await post(domain,'room',parts[1])
+   if(id!==sequence)return
+   if(!auth.ok)return fail(auth.status)
+   const {session,name}=await auth.json()
+   if(id!==sequence)return
+   if(!/^[a-f0-9]{64}$/.test(session)||typeof name!=='string')return fail(0)
+   current={domain,session}
+   room.required=false
+   room.hidden=true
+   $('#title').textContent=name.slice(0,60)+' · '+domain
+   $('#stats').hidden=$('#progress').hidden=leave.hidden=false
+   show(null)
+   $('#relay').textContent='Prüfe …'
+   refresh(current)
+  }
+  submit.textContent='Neue ZIP erstellen'
+  note.textContent='Persönliche ZIP wird erstellt …'
+  const {domain,session}=current
+  const res=await post(domain,'invite',session)
+  if(id!==sequence)return
+  if(res.status===401)return fail(401)
+  if(res.status===429){note.textContent='Bitte warte vor der nächsten ZIP eine Minute.';return}
   if(!res.ok)throw Error()
   const {key,expires}=await res.json()
-  ticket.href=URL.createObjectURL(personalZip(template,key))
+  if(id!==sequence)return
+  const blob=personalZip(template,key,domain)
+  if(ticket.href)URL.revokeObjectURL(ticket.href)
+  ticket.href=URL.createObjectURL(blob)
   ticket.hidden=false
-  note.textContent='Deine ZIP ist bereit. Entpacke sie und starte Spielen.cmd. Dein Zugang gilt bis '+new Date(expires).toLocaleDateString('de-DE')+'.'
+  note.textContent='Entpacke die ZIP und starte Spielen.cmd. Dein Zugang gilt bis '+new Date(expires).toLocaleDateString('de-DE')+'.'
   ticket.click()
- }catch{note.textContent='Die Einladung konnte nicht erstellt werden. Bitte versuche es später erneut.'}
- finally{button.disabled=false}
+ }catch{
+  if(id!==sequence)return
+  if(!current)return fail(0)
+  note.textContent='Download fehlgeschlagen. Versuche es erneut.'
+ }finally{if(id===sequence)submit.disabled=false}
 }
-async function refresh(){
- let state
- try{state=await (await fetch(base+'api/status',{signal:AbortSignal.timeout(3500)})).json()}catch{}
- $('#relay').textContent=state?.host?'Online':state?.engine?'Lädt …':'Unerreichbar'
- const w=state?.world
- $('#world').textContent=w?.saved?'Version '+w.revision+' · Gesichert am '+new Date(w.saved).toLocaleString('de-DE'):'Headless · Gemeinsame Welt'
- $('#state').textContent=w&&state.host?(w.revision===0?'Neue Welt · Noch kein Spielstand':state.players?'Runde aktiv':'Bereit zum Weiterspielen'):'Welt nicht verfügbar'
- $('#time').textContent=state?.hour>=0?new Date(Math.floor(state.hour*60)*60000).toISOString().slice(11,16):'–'
- $('#shrines').textContent=state?.shrines??'–'
- $('#towers').textContent=state?.towers??'–'
- $('#relay').classList.toggle('ok',!!state?.host)
- $('#bridge').textContent=state?.host?state.players+' / '+(state.capacity||7):'–'
- $('#bridge').classList.toggle('ok',!!state?.players)
- $('#count').textContent=state?state.packets.toLocaleString('de-DE'):'–'
- setTimeout(refresh,4000)
-}
-refresh()
+reset()
+
 function paint(){
  const c=$('canvas'),g=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight
  c.width=w*2;c.height=h*2;g.scale(2,2)
