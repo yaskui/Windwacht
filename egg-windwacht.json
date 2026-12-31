@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "version": "PTDL_v2",
+    "update_url": null
+  },
+  "exported_at": "2026-12-30T00:00:00Z",
+  "name": "Windwacht Headless",
+  "author": "windwacht@example.com",
+  "description": "Headless-Server mit leerer Startwelt. Installation per GitHub-Release oder manuellem Upload.",
+  "features": null,
+  "docker_images": {
+    "Node.js 22": "ghcr.io/parkervcp/yolks:nodejs_22"
+  },
+  "file_denylist": [
+    "host.env"
+  ],
+  "startup": "node server.mjs panel",
+  "config": {
+    "files": "{}",
+    "startup": "{\"done\":\"Windwacht ready\"}",
+    "logs": "{}",
+    "stop": "stop"
+  },
+  "scripts": {
+    "installation": {
+      "script": "#!/bin/ash\nset -eu\n[ -n \"${GITHUB_URL:-}\" ] || { echo \"Manueller Modus: Linux-Paket ins Serververzeichnis entpacken.\"; exit 0; }\nexport LC_ALL=C\nrepo=${GITHUB_URL%/}\nrepo=${repo%.git}\ncase \"$repo\" in *[!A-Za-z0-9:/_.-]*) exit 1;; esac\necho \"$repo\" | grep -Eq '^https://github[.]com/[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9_-][A-Za-z0-9_.-]*$' || exit 1\ncase \"$RELEASE_TAG\" in ''|*[!A-Za-z0-9_.-]*|.*) exit 1;; esac\ncase \"$PACKAGE_SHA256\" in *[!a-f0-9]*) exit 1;; esac\n[ \"${#PACKAGE_SHA256}\" -eq 64 ] || exit 1\napk add --no-cache curl unzip\ncd /mnt/server\ntmp=$(mktemp -d .windwacht.XXXXXXXX)\ntrap 'rm -rf \"$tmp\"' EXIT\ncurl -q -fsSL --proto '=https' --proto-redir '=https' --retry 2 --max-time 120 -o \"$tmp/server.zip\" \"$repo/releases/download/$RELEASE_TAG/Windwacht-Linux.zip\"\nprintf '%s  %s\\n' \"$PACKAGE_SHA256\" \"$tmp/server.zip\" | sha256sum -c -\nfiles='server.mjs dedicated.mjs world.mjs saves.mjs index.html LICENSE README.md windnet-arm64 windnet-x64'\nfor file in $files; do\n  [ ! -d \"$file\" ] && [ ! -L \"$file\" ] || exit 1\n  unzip -p \"$tmp/server.zip\" \"$file\" > \"$tmp/$file\"\n  [ -s \"$tmp/$file\" ] || exit 1\ndone\nchmod 755 \"$tmp\"/windnet-*\nfor file in $files; do mv -f \"$tmp/$file\" \"$file\"; done\necho \"Windwacht $RELEASE_TAG installiert.\"\n",
+      "container": "alpine:3.21",
+      "entrypoint": "ash"
+    }
+  },
+  "variables": [
+    {
+      "name": "GITHUB_URL",
+      "description": "Öffentliche GitHub-Repository-URL. Leer lassen für manuellen Upload.",
+      "env_variable": "GITHUB_URL",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "nullable|string|max:200",
+      "field_type": "text"
+    },
+    {
+      "name": "RELEASE_TAG",
+      "description": "GitHub-Release mit Windwacht-Linux.zip",
+      "env_variable": "RELEASE_TAG",
+      "default_value": "v0.1.0",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|string|max:80",
+      "field_type": "text"
+    },
+    {
+      "name": "PACKAGE_SHA256",
+      "description": "SHA-256 des vertrauenswürdigen Linux-Pakets",
+      "env_variable": "PACKAGE_SHA256",
+      "default_value": "c6bb2514b3763e84f9d27cdb6115532ea3cf9a5f54f2988a41db736a62cf9d1a",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|string|size:64",
+      "field_type": "text"
+    },
+    {
+      "name": "PUBLIC_HOST",
+      "description": "PUBLIC_HOST",
+      "env_variable": "PUBLIC_HOST",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string|max:253",
+      "field_type": "text"
+    },
+    {
+      "name": "WEB_PORT",
+      "description": "WEB_PORT",
+      "env_variable": "WEB_PORT",
+      "default_value": "18760",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|integer|between:1024,65535",
+      "field_type": "text"
+    },
+    {
+      "name": "WORLD_TOKEN",
+      "description": "Privater Schlüssel, 64 Hex-Zeichen",
+      "env_variable": "WORLD_TOKEN",
+      "default_value": "",
+      "user_viewable": false,
+      "user_editable": false,
+      "rules": "required|string|size:64",
+      "field_type": "text"
+    }
+  ]
+}

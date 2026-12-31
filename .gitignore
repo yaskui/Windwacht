@@ -1,0 +1,14 @@
+private/
+*.env
+*.key
+*.pem
+*.gz
+*.log
+*.zip
+*.exe
+*.pdb
+windnet-arm64
+windnet-x64
+node_modules/
+dist/
+
